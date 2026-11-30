@@ -6,6 +6,7 @@ pygame.mixer.init()
 
 screen = pygame.display.set_mode((1100, 705))
 pygame.display.set_caption("Berserk — The Black Swordsman")
+
 bg_anim = [
     pygame.image.load('Berserk icons/bg_img.png').convert_alpha(),
     pygame.transform.scale(pygame.image.load('Berserk icons/bg_img2.png').convert_alpha(),(1100,705)),
@@ -19,6 +20,7 @@ bg_anim_count = 0
 start_bg = pygame.image.load('Berserk icons/start_bg.png').convert_alpha()
 lose_bg = pygame.image.load('Berserk icons/start_bg.png').convert_alpha()
 pygame.display.set_icon(pygame.image.load("Berserk icons/icon.jpg"))
+
 gats_anim = [
     pygame.transform.scale(pygame.image.load('Berserk icons/berserk_img1.png').convert_alpha(),(179, 164)),
     pygame.transform.scale(pygame.image.load('Berserk icons/berserk_img2.png').convert_alpha(),(179, 164)),
@@ -28,7 +30,6 @@ gats_anim = [
 ]
 guts_anim_right = [
     pygame.transform.scale(pygame.image.load('Berserk icons/berserk_img6.png').convert_alpha(),(179, 164)),
-    #pygame.transform.scale(pygame.image.load('icons/Berserk icons/berserk_img7.png').convert_alpha(),(179, 164)),
     pygame.transform.scale(pygame.image.load('Berserk icons/berserk_img8.png').convert_alpha(),(179, 164))
 ]
 apostol_anim = [
@@ -37,6 +38,7 @@ apostol_anim = [
     pygame.transform.scale(pygame.image.load('Berserk icons/appostol3.png').convert_alpha(),(179, 164))
 ]
 jump_img = pygame.transform.scale(pygame.image.load('Berserk icons/guts_jump.png').convert_alpha(),(179, 164))
+
 appostol_anim_count = 0
 appostol_x = 1000
 appostol_y = 450
@@ -44,6 +46,7 @@ appostol_timer = pygame.USEREVENT + 1
 appostol_speed = 2
 pygame.time.set_timer(appostol_timer, 2200)
 all_appostols_in_game = []
+
 player_anim_count = 1
 player_anim_count2 = 0
 player_speed = 1
@@ -54,18 +57,22 @@ jump_count = 12
 jump_velocity = 0
 gravity = 0.45 
 jump_strengh = -13
+
 is_atak = False
 atak_img = pygame.transform.scale(pygame.image.load('Berserk icons/guts_atak.png').convert_alpha(),(179, 164))
 atak_duration = 250
 atak_start = 0
+
 animation_dielay = 180
 bg_last_update = pygame.time.get_ticks()
 last_update = pygame.time.get_ticks()
 last_update2 = pygame.time.get_ticks()
 appostol_last_update = pygame.time.get_ticks()
+
 overlay = pygame.Surface((1100,705))
 overlay.set_alpha(65)
 overlay.fill((18, 12, 30))
+
 orig_rect = guts_anim_right[0].get_rect(topleft=(guts_x, guts_y))
 player_rect = orig_rect.inflate(-50,-40)
 
@@ -87,11 +94,13 @@ runing = True
 
 while runing:
     keys = pygame.key.get_pressed()
+    current_time = pygame.time.get_ticks()
+    
     for event in pygame.event.get():
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
            if gameplay == 'game' and not is_atak:
               is_atak = True
-              atak_start = pygame.time.get_ticks()
+              atak_start = current_time
         if event.type == pygame.QUIT:
             runing = False 
         if event.type == appostol_timer and gameplay == 'game':
@@ -99,7 +108,7 @@ while runing:
                     "rect": apostol_anim[0].get_rect(topleft=(926, appostol_y)),
                     'anim_count': 0.0
            })
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button==1:
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if gameplay == "start_mode" and start_label_rect.collidepoint(event.pos):
                 gameplay = "game"
                 guts_x = 230
@@ -119,113 +128,120 @@ while runing:
                 guts_x = 230
                 guts_y = 435
                 all_appostols_in_game.clear()
-                player_rect.topleft = (guts_x,guts_y)
+                player_rect.topleft = (guts_x, guts_y)
                 is_jump = False
                 jump_velocity = 0
             elif close_label_rect.collidepoint(event.pos):
-                runing=False
+                runing = False
 
     if gameplay == "start_mode":
         screen.blit(start_bg,(0,0))
         screen.blit(overlay,(0,0))
         screen.blit(start_label,start_label_rect)
         screen.blit(close_label,close_label_rect)
+        
     elif gameplay == "game":
-     #screen.blit(bg,(0,0))
-     player_rect.topleft = (guts_x, guts_y)
-     current_time = pygame.time.get_ticks()
-     if current_time - bg_last_update >= bg_animation_delay:
-        bg_anim_count += 1
+        player_rect.topleft = (guts_x, guts_y)
 
-        if bg_anim_count >= len(bg_anim):
-            bg_anim_count = 0
+        if current_time - bg_last_update >= bg_animation_delay:
+            bg_anim_count += 1
+            if bg_anim_count >= len(bg_anim):
+                bg_anim_count = 0
+            bg_last_update = current_time
 
-        bg_last_update = current_time
+        current_sprite = bg_anim[bg_anim_count]
+        screen.blit(current_sprite, (0, 0))
 
-     current_sprite = bg_anim[bg_anim_count]
-     screen.blit(current_sprite, (0, 0))
-     if current_time - last_update >= animation_dielay:
-        player_anim_count += 1
+        if current_time - last_update >= animation_dielay:
+            player_anim_count += 1
+            if player_anim_count >= len(gats_anim):
+                player_anim_count = 0
+            last_update = current_time
 
-        if player_anim_count >= len(gats_anim):
-            player_anim_count = 0
+        if current_time - appostol_last_update >= animation_dielay:
+            appostol_anim_count += 1
+            if appostol_anim_count >= len(apostol_anim):
+               appostol_anim_count = 0
+            appostol_last_update = current_time
 
-        last_update = current_time
-     if current_time - appostol_last_update >= animation_dielay:
-        appostol_anim_count += 1
+        if keys[pygame.K_RIGHT] or keys[pygame.K_d] or keys[pygame.K_LEFT] or keys[pygame.K_a]:
+            current_sprite = guts_anim_right[player_anim_count2]
+        else:
+            current_sprite = gats_anim[player_anim_count]
 
-        if appostol_anim_count >= len(apostol_anim):
-           appostol_anim_count = 0
-        appostol_last_update = current_time
-     if keys[pygame.K_RIGHT] or keys[pygame.K_d] or keys[pygame.K_LEFT] or keys[pygame.K_a]:
-      current_sprite = guts_anim_right[player_anim_count2]
-     else:
-        current_sprite = gats_anim[player_anim_count]
-     for appostol in all_appostols_in_game:
-         appostol["rect"].x -= appostol_speed
-         screen.blit(
-            apostol_anim[appostol_anim_count],
-            appostol["rect"].topleft
-             )
-     all_appostols_in_game = [
-            appostol for appostol in all_appostols_in_game
-            if appostol["rect"].x > -179
-         ]
-     if is_atak == True:
-        if current_time - atak_start >=atak_duration:
-           is_atak = False
-     if (keys[pygame.K_RIGHT ] or keys[pygame.K_d]) and guts_x < 750:
-        guts_x+=player_speed
-        if current_time - last_update2 >= animation_dielay:
-            player_anim_count2 +=1
-            if player_anim_count2>=len(guts_anim_right):
-             player_anim_count2 = 0
-            last_update2 = current_time
-     if (keys[pygame.K_LEFT ] or keys[pygame.K_a]) and guts_x > 0:
-        guts_x-=player_speed
-        if current_time - last_update2 >= animation_dielay:
-            player_anim_count2 +=1
-            if player_anim_count2>=len(guts_anim_right):
-             player_anim_count2 = 0
-            last_update2 = current_time
-     if not is_jump:
-         if keys[pygame.K_SPACE]:
-             is_jump = True
-             jump_velocity = jump_strengh
-     else:
-       guts_y += jump_velocity
-       jump_velocity += gravity
+        if (keys[pygame.K_RIGHT] or keys[pygame.K_d]) and guts_x < 750:
+            guts_x += player_speed
+            if current_time - last_update2 >= animation_dielay:
+                player_anim_count2 += 1
+                if player_anim_count2 >= len(guts_anim_right):
+                    player_anim_count2 = 0
+                last_update2 = current_time
+                
+        if (keys[pygame.K_LEFT] or keys[pygame.K_a]) and guts_x > 0:
+            guts_x -= player_speed
+            if current_time - last_update2 >= animation_dielay:
+                player_anim_count2 += 1
+                if player_anim_count2 >= len(guts_anim_right):
+                    player_anim_count2 = 0
+                last_update2 = current_time
 
-       if guts_y >= 435:
-          guts_y = 435
-          is_jump = False
-          jump_velocity = 0
-     if is_jump:
-        screen.blit(jump_img,(guts_x,guts_y))
-     elif is_atak:
-        screen.blit(atak_img,(guts_x,guts_y))
-     else:
-      screen.blit(current_sprite, (guts_x, guts_y))
-     player_rect.topleft = (guts_x, guts_y)
-     for apostol in all_appostols_in_game:
-      appostol_hitbox = apostol["rect"].inflate(-40,-30)
-      appostol_hitbox.center = apostol["rect"].center
+        if not is_jump:
+            if keys[pygame.K_SPACE]:
+                is_jump = True
+                jump_velocity = jump_strengh
+        else:
+            guts_y += jump_velocity
+            jump_velocity += gravity
+            if guts_y >= 435:
+                guts_y = 435
+                is_jump = False
+                jump_velocity = 0
 
-      if is_atak:
-         attack_rect = pygame.Rect(guts_x + 90, guts_y + 35, 100, 100)
-         if attack_rect.colliderect(apostol["rect"]):
-          all_appostols_in_game.remove(appostol)
-          continue
-         
-      if player_rect.colliderect(appostol_hitbox):
-        gameplay = "game over"
-        pygame.mixer.music.stop()
-        break
+        if is_jump == False and is_atak:
+            if current_time - atak_start >= atak_duration:
+               is_atak = False
+
+        attack_rect = pygame.Rect(guts_x + 70, guts_y + 20, 110, 120) if is_atak else None
+
+        surviving_apostols = []
+        for apostol in all_appostols_in_game:
+            apostol["rect"].x -= appostol_speed
+            
+            appostol_hitbox = apostol["rect"].inflate(-40, -30)
+            appostol_hitbox.center = apostol["rect"].center
+
+            hit_by_sword = False
+            if is_atak and attack_rect and attack_rect.colliderect(appostol_hitbox):
+                hit_by_sword = True  
+
+            if player_rect.colliderect(appostol_hitbox) and not hit_by_sword:
+                gameplay = "game over"
+                pygame.mixer.music.stop()
+
+            if not hit_by_sword and apostol["rect"].x > -179:
+                surviving_apostols.append(apostol)
+
+        all_appostols_in_game = surviving_apostols
+
+        for apostol in all_appostols_in_game:
+            screen.blit(apostol_anim[appostol_anim_count], apostol["rect"].topleft)
+
+        if is_jump:
+            screen.blit(jump_img, (guts_x, guts_y))
+        elif is_atak:
+            screen.blit(atak_img, (guts_x, guts_y))
+        else:
+            screen.blit(current_sprite, (guts_x, guts_y))
+            
+        player_rect.topleft = (guts_x, guts_y)
+
     elif gameplay == "game over":
-       screen.blit(lose_bg,(0,0))
-       screen.blit(overlay,(0,0))
-       screen.blit(restart_label,restart_label_rect)
-       screen.blit(close_label,close_label_rect)
+        screen.blit(lose_bg, (0,0))
+        screen.blit(overlay, (0,0))
+        screen.blit(restart_label, restart_label_rect)
+        screen.blit(close_label, close_label_rect)
+
     pygame.display.update()
     clock.tick(90)
+
 pygame.quit()
