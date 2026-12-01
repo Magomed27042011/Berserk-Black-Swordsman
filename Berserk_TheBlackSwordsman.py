@@ -63,6 +63,11 @@ atak_img = pygame.transform.scale(pygame.image.load('Berserk icons/guts_atak.png
 atak_duration = 250
 atak_start = 0
 
+bullet= pygame.transform.scale(pygame.image.load('Berserk icons/strela.png').convert_alpha(),(80 , 34))
+bullet_left = 25
+bullets = []
+guts_arbalet_atak = pygame.transform.scale(pygame.image.load('Berserk icons/Guts_arbalet_atak.png').convert_alpha(),(260, 164))
+
 animation_dielay = 180
 bg_last_update = pygame.time.get_ticks()
 last_update = pygame.time.get_ticks()
@@ -101,6 +106,9 @@ while runing:
            if gameplay == 'game' and not is_atak:
               is_atak = True
               atak_start = current_time
+        if event.type == pygame.KEYUP and event.key == pygame.K_q and bullet_left!=0:
+            bullets.append(bullet.get_rect(topleft=(guts_x+145,guts_y+22)))
+            bullet_left-=1
         if event.type == pygame.QUIT:
             runing = False 
         if event.type == appostol_timer and gameplay == 'game':
@@ -185,6 +193,19 @@ while runing:
                     player_anim_count2 = 0
                 last_update2 = current_time
 
+        if bullets:
+            for (i,el) in enumerate(bullets):
+                screen.blit(bullet,(el.x, el.y))
+                el.x += 9
+                if el.left >= 1100:
+                    bullets.remove(el)
+                    continue
+                if all_appostols_in_game:
+                    for(index, appostol_el) in enumerate(all_appostols_in_game):
+                        if el.colliderect(appostol_el["rect"]):
+                            all_appostols_in_game.pop(index)
+                            bullets.pop(i)
+
         if not is_jump:
             if keys[pygame.K_SPACE]:
                 is_jump = True
@@ -230,6 +251,8 @@ while runing:
             screen.blit(jump_img, (guts_x, guts_y))
         elif is_atak:
             screen.blit(atak_img, (guts_x, guts_y))
+        elif bullets:
+            screen.blit(guts_arbalet_atak,(guts_x, guts_y))
         else:
             screen.blit(current_sprite, (guts_x, guts_y))
             
