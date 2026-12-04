@@ -63,10 +63,23 @@ atak_img = pygame.transform.scale(pygame.image.load('Berserk icons/guts_atak.png
 atak_duration = 250
 atak_start = 0
 
-bullet= pygame.transform.scale(pygame.image.load('Berserk icons/strela.png').convert_alpha(),(80 , 34))
-bullet_left = 25
+guts_hard = 3
+heart_img = pygame.image.load('icons/heart1.png').convert_alpha()
+heart = pygame.transform.scale(heart_img, (45, 45))
+last_hit_time = 0
+hit_cooldown = 1000
+
+bullet = pygame.transform.scale(pygame.image.load('Berserk icons/strela.png').convert_alpha(),(80 , 34))
+bullet_left = 10
 bullets = []
 guts_arbalet_atak = pygame.transform.scale(pygame.image.load('Berserk icons/Guts_arbalet_atak.png').convert_alpha(),(260, 164))
+bullets_count = 10
+
+fire_boll = pygame.transform.scale(pygame.image.load('Berserk icons/fire_ball.png').convert_alpha(),(70, 32))
+fire_boll_left = 25
+fire_bolls = []
+guts_fire_boll_atak = pygame.transform.scale(pygame.image.load('Berserk icons/Guts_pushka_atak.png').convert_alpha(),(260, 164))
+fire_boll_count = 1
 
 animation_dielay = 180
 bg_last_update = pygame.time.get_ticks()
@@ -107,8 +120,12 @@ while runing:
               is_atak = True
               atak_start = current_time
         if event.type == pygame.KEYUP and event.key == pygame.K_q and bullet_left!=0:
-            bullets.append(bullet.get_rect(topleft=(guts_x+145,guts_y+22)))
+            bullets.append(bullet.get_rect(topleft=(guts_x+145,guts_y+25)))
             bullet_left-=1
+        if event.type == pygame.KEYUP and event.key == pygame.K_e and fire_boll_left!=0 and fire_boll_count<=1:
+            fire_bolls.append(fire_boll.get_rect(topleft=(guts_x+145,guts_y+25)))
+            fire_boll_left-=1
+            fire_boll_count-=1
         if event.type == pygame.QUIT:
             runing = False 
         if event.type == appostol_timer and gameplay == 'game':
@@ -133,6 +150,8 @@ while runing:
                 pygame.mixer.music.load(Murder)
                 pygame.mixer.music.set_volume(0.35)
                 pygame.mixer.music.play(-1)
+                fire_boll_count=1
+                guts_hard = 3
                 guts_x = 230
                 guts_y = 435
                 all_appostols_in_game.clear()
@@ -193,6 +212,9 @@ while runing:
                     player_anim_count2 = 0
                 last_update2 = current_time
 
+        for i in range(guts_hard):
+            screen.blit(heart, (20 + i * 50, 20))
+
         if bullets:
             for (i,el) in enumerate(bullets):
                 screen.blit(bullet,(el.x, el.y))
@@ -205,6 +227,19 @@ while runing:
                         if el.colliderect(appostol_el["rect"]):
                             all_appostols_in_game.pop(index)
                             bullets.pop(i)
+
+        if fire_bolls and fire_boll_count==0:
+            for (i,el) in enumerate(fire_bolls):
+                screen.blit(fire_boll,(el.x, el.y))
+                el.x += 9
+                if el.left >= 1100:
+                    fire_bolls.remove(el)
+                    continue
+                if all_appostols_in_game:
+                    for(index, appostol_el) in enumerate(all_appostols_in_game):
+                        if el.colliderect(appostol_el["rect"]):
+                            all_appostols_in_game.pop(index)
+                            fire_bolls.pop(i)
 
         if not is_jump:
             if keys[pygame.K_SPACE]:
@@ -234,12 +269,17 @@ while runing:
             hit_by_sword = False
             if is_atak and attack_rect and attack_rect.colliderect(appostol_hitbox):
                 hit_by_sword = True  
-
+            hit_player = False
             if player_rect.colliderect(appostol_hitbox) and not hit_by_sword:
-                gameplay = "game over"
-                pygame.mixer.music.stop()
+                if current_time - last_hit_time >= hit_cooldown:
+                 guts_hard-=1
+                 hit_player = True
+                 if guts_hard<=0:
+                  pygame.mixer.music.stop()
+                  gameplay = 'game over'
+                 continue
 
-            if not hit_by_sword and apostol["rect"].x > -179:
+            if not hit_by_sword and not hit_player and apostol["rect"].x > -179:
                 surviving_apostols.append(apostol)
 
         all_appostols_in_game = surviving_apostols
@@ -253,6 +293,8 @@ while runing:
             screen.blit(atak_img, (guts_x, guts_y))
         elif bullets:
             screen.blit(guts_arbalet_atak,(guts_x, guts_y))
+        elif fire_bolls:
+            screen.blit(guts_fire_boll_atak,(guts_x, guts_y))
         else:
             screen.blit(current_sprite, (guts_x, guts_y))
             
